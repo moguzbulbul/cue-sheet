@@ -50,6 +50,7 @@ python3 scripts/check.py quiet-sound.mp4 quiet.cues.json proof.png
 | `--mix ambient` | UI sounds over a still pad |
 | `--mix score` | UI sounds over music written in code: `warm`, `night` or `bright` |
 | `--music track.mp3` | UI sounds over your track |
+| `--loud` | the same mix, louder, for phones and social feeds |
 | `--samples folder` | your own sound files instead of the built-in sounds |
 
 ## Built with, and thanks to

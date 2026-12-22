@@ -251,7 +251,8 @@ def main():
     p.add_argument('--keep-drums', action='store_true', help='leave the percussion of the track as it is')
     p.add_argument('--bed-db', type=float, help='music level against the UI sounds (default -12 score, -16 track, -19 pad)')
     p.add_argument('--samples', type=Path, help='folder of WAV, OGG, MP3 or FLAC files named after cue types')
-    p.add_argument('--lufs', type=float, default=-18)
+    p.add_argument('--lufs', type=float, help='target level (default -18, or -15 with --loud)')
+    p.add_argument('--loud', action='store_true', help='reach the target with a limiter, for phones and social feeds')
     p.add_argument('--seed', type=int, default=1207)
     a = p.parse_args()
     if a.output.exists() or a.output.suffix.lower() != '.mp4':
@@ -318,10 +319,20 @@ def main():
         wav = Path(d) / 'mix.wav'
         wavfile.write(wav, FS, (out / peak * .5).astype(np.float32))
         loud, top = measure(wav)
-        # One constant gain, no limiter: quiet films stay quiet and clicks keep their shape.
-        g = min(a.lufs - loud if math.isfinite(loud) else 99, -1.6 - top)
+        target = a.lufs if a.lufs is not None else -15 if a.loud else -18
+        g, limit = target - loud if math.isfinite(loud) else 0, ''
+        if a.loud:
+            # The limiter takes some level away, so measure once and make up for it.
+            limit = f',alimiter=limit={db(-2.5):.4f}:attack=1.5:release=60:level=false'
+            for _ in range(2):
+                trial = Path(d) / 'trial.wav'
+                sp.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-af', f'volume={g}dB{limit}', '-c:a', 'pcm_f32le', str(trial)], check=True)
+                g += min(6, target - measure(trial)[0])
+        else:
+            # One constant gain, no limiter: quiet films stay quiet and clicks keep their shape.
+            g = min(g, -1.6 - top)
         sp.run(['ffmpeg', '-v', 'error', '-n', '-i', str(a.video), '-i', str(wav), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
-                '-af', f'volume={g}dB', '-c:a', 'aac', '-b:a', '256k', '-ar', str(FS), '-movflags', '+faststart', str(a.output)], check=True)
+                '-af', f'volume={g}dB{limit},aresample={FS}', '-c:a', 'aac', '-b:a', '256k', '-ar', str(FS), '-movflags', '+faststart', str(a.output)], check=True)
     loud, top = measure(a.output)
     print(f'{len(times)} sounds on {len(cues)} cues · {loud:.1f} LUFS · peak {top:.1f} dBTP · {a.output}')
     if a.credit:

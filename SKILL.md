@@ -59,6 +59,8 @@ python3 <S>/scripts/sound.py silent.mp4 silent.cues.json film.mp4 --mix native
 
 The picture is copied, so new sound never costs image quality. Every built-in sound and all the generated music come from this script and need no licence.
 
+Without `--loud` the film stays quiet, which suits a portfolio page. Add `--loud` for phones and social feeds.
+
 For other sounds or a real track read [references/music.md](references/music.md) first. **Use a track only when its licence allows it in a published video.** A song from YouTube or a streaming service does not. If the user hands you one, say so and offer the generated score or a licensed track.
 
 Fine-tune in the cue file, not by moving audio: `{"time": 5.8, "type": "click", "gain_db": -4, "pan": 0.2, "offset": 0.1}`. Repeated actions such as scrubbing should be quieter than single ones. Leave some movements silent.
