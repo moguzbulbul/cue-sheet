@@ -1,0 +1,8 @@
+{
+  "name": "cue-sheet",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "dependencies": { "playwright": "1.63.0" }
+}

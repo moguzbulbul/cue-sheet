@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+.venv/
+.DS_Store
+*.mp4
+*.wav
+*.cues.json
+*.credits.txt
+proof*.png
+!media/*

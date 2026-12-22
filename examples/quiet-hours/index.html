@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Quiet hours · Cue Sheet example</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { height: 100vh; display: grid; place-items: center; background: #ececea; color: #17181a; overflow: hidden;
+    font: 500 26px/1.3 Inter, system-ui, sans-serif; letter-spacing: -.01em }
+  .card { position: relative; width: 820px; padding: 44px; border-radius: 40px; background: #fff; box-shadow: 0 1px 2px #0000000f, 0 24px 60px -20px #00000024 }
+  .row { display: flex; align-items: center; justify-content: space-between }
+  h1 { font-size: 34px; font-weight: 600; letter-spacing: -.02em }
+  .note { margin-top: 6px; color: #6b6d72 }
+  .switch { width: 84px; height: 50px; padding: 5px; border-radius: 25px; background: #d9d9d6; transition: background .24s }
+  .switch i { display: block; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: transform .24s cubic-bezier(.3, 1.2, .5, 1) }
+  .on .switch { background: #2f6f4f }
+  .on .switch i { transform: translateX(34px) }
+  .body { margin-top: 36px; opacity: .35; transition: opacity .24s }
+  .on .body { opacity: 1 }
+  .track { position: relative; height: 72px; border-radius: 20px; background: #f3f3f1 }
+  .range { position: absolute; inset: 0 auto 0 0; left: 200px; width: 332px; border-radius: 20px; background: #dcebe2 }
+  .end { position: absolute; right: 10px; top: 14px; width: 12px; height: 44px; border-radius: 6px; background: #2f6f4f }
+  .note, .times { white-space: nowrap }
+  .times { margin-top: 14px; color: #6b6d72; font-variant-numeric: tabular-nums }
+  .times b { color: #17181a; font-weight: 600 }
+  .foot { margin-top: 34px }
+  button { font: inherit; border: 0; height: 64px; padding: 0 28px; border-radius: 20px; transition: transform .12s, background .2s, color .2s }
+  .pick { background: #f3f3f1; color: inherit; min-width: 260px; text-align: left }
+  .save { background: #17181a; color: #fff; min-width: 180px }
+  .save.done { background: #2f6f4f }
+  .down { transform: scale(.965) }
+  .menu { position: absolute; left: 44px; bottom: 120px; width: 300px; padding: 10px; border-radius: 26px; background: #fff; box-shadow: 0 0 0 1px #0000000f, 0 20px 50px -12px #00000038;
+    opacity: 0; transform: translateY(8px) scale(.98); transform-origin: 20% 100%; transition: opacity .16s, transform .2s cubic-bezier(.2, .9, .3, 1) }
+  .menu.show { opacity: 1; transform: none }
+  .menu div { padding: 14px 18px; border-radius: 17px; transition: background .1s }
+  .menu .hot { background: #f3f3f1 }
+  .cursor { position: fixed; left: 0; top: 0; width: 40px; height: 40px; filter: drop-shadow(0 2px 3px #0004) }
+</style>
+<main class="card">
+  <div class="row"><div><h1>Quiet hours</h1><p class="note">Hold notifications while you are off</p></div><div class="switch"><i></i></div></div>
+  <div class="body">
+    <div class="track"><div class="range"><i class="end"></i></div></div>
+    <p class="row times"><span>From <b>10:00 PM</b></span><span>Until <b id="until">6:00 AM</b></span></p>
+    <div class="row foot"><button class="pick">Every day</button><button class="save">Save</button></div>
+  </div>
+  <div class="menu"><div>Every day</div><div>Weekdays</div><div>Weekends</div></div>
+</main>
+<svg class="cursor" viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.3 1.5L9.4 19z" fill="#17181a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<script>
+  // The page is an ordinary interface. The only addition for filming is window.cue?.(…) next to each action.
+  const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms))
+  const card = $('.card'), range = $('.range'), until = $('#until'), pick = $('.pick'), save = $('.save'), menu = $('.menu'), cursor = $('.cursor')
+  const cue = (type, options) => window.cue?.(type, options)
+  const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2
+  let at = [1320, 1010]
+  const place = ([x, y]) => { at = [x, y]; cursor.style.transform = `translate(${x - 8}px, ${y - 5}px)` }
+  const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }
+
+  // Follow a path in real time. Reading the clock keeps the speed right at any frame rate.
+  function run(ms, step) {
+    return new Promise(done => {
+      const start = performance.now()
+      const frame = () => { const t = Math.min(1, (performance.now() - start) / ms); step(ease(t)); t < 1 ? requestAnimationFrame(frame) : done() }
+      requestAnimationFrame(frame)
+    })
+  }
+  const move = (to, ms = 520) => { const [x, y] = at; return run(ms, t => place([x + (to[0] - x) * t, y + (to[1] - y) * t - Math.sin(t * Math.PI) * 14])) }
+  async function press(el, type = 'click') { el.classList.add('down'); cue(type); await wait(90); el.classList.remove('down') }
+
+  function hours(width) {
+    range.style.width = width + 'px'
+    const half = Math.round((width - 332) / 18), minutes = 360 + half * 30
+    until.textContent = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')} AM`
+    return half
+  }
+
+  async function play() {
+    const home = [1320, 1010]
+    place(home)
+    for (;;) {
+      cue('loop')
+      await wait(350)
+      await move(centre($('.switch'))); await press($('.switch')); card.classList.add('on'); cue('select', { offset: .1 }); await wait(420)
+      // Drag the end of the range. Each half hour that passes is one quiet tick.
+      await move(centre($('.end'))); cue('click', { gain_db: -4 }); await wait(140)
+      let last = 0, y = at[1], x0 = at[0]
+      await run(1150, t => { const w = 332 + 72 * t, half = hours(w); place([x0 + 72 * t, y]); if (half !== last) { last = half; cue('tick') } })
+      await wait(360)
+      await move(centre(pick)); await press(pick); menu.classList.add('show'); cue('open'); await wait(300)
+      const item = menu.children[1]
+      await move(centre(item), 380); item.classList.add('hot'); cue('hover'); await wait(260)
+      cue('click'); await wait(90); menu.classList.remove('show'); item.classList.remove('hot'); pick.textContent = 'Weekdays'; cue('close'); await wait(320)
+      await move(centre(save), 560); await press(save); await wait(140); save.textContent = 'Saved'; save.classList.add('done'); cue('confirm'); await wait(900)
+      // Return everything to the first frame before the next loop.
+      move(home, 700); const w0 = parseFloat(range.style.width)
+      card.classList.remove('on'); save.classList.remove('done'); save.textContent = 'Save'; pick.textContent = 'Every day'
+      await run(560, t => hours(w0 + (332 - w0) * t)); await wait(420)
+    }
+  }
+  play()
+</script>
+</html>
