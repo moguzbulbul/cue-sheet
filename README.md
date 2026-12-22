@@ -2,7 +2,7 @@
 
 A Claude skill that films a working interface and puts a sound on every action.
 
-Created by **Oğuz** · [@moguzbulbul](https://x.com/moguzbulbul) · [oguz.design](https://oguz.design)
+Created by **Oğuz** · [@moguzbulbul](https://x.com/moguzbulbul) · [oguz.design](https://oguz.design) · [copytaste.ai](https://copytaste.ai)
 
 Your page says when something happens. Cue Sheet films it frame by frame, then places a click, tick or confirm at exactly those moments. Nobody drags audio around on a timeline.
 
@@ -66,6 +66,14 @@ Nothing below is copied into this repository. Each is installed from its own sou
 | [Cinetic](https://github.com/Leonxlnx/cinetic) by Leon Lin, optional | finding licensed music | MIT |
 
 Music you add keeps its own licence. Check it before you publish. [How to choose a track](references/music.md).
+
+## From the same maker
+
+- **[copytaste](https://copytaste.ai)**: good taste, made transferable. Give your AI agent a design worth building.
+- **[Storyboard](https://github.com/moguzbulbul/storyboard-animation)**: turn an interface into a short film with camera moves.
+- **[Blueprint Before/After](https://github.com/moguzbulbul/blueprint-animation)**: explain a redesign step by step.
+
+New work and experiments are on X: [@moguzbulbul](https://x.com/moguzbulbul).
 
 ## Licence
 
